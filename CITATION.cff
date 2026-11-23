@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use these geospatial datasets, maps, or biocultural monitoring data, please cite them as below."
+authors:
+  - name: "Fundación Ecosistemas Secos de Colombia (FESC)"
+    website: "https://ecosistemassecos.org/es/"
+  - family-names: "Sarmiento Pancho"
+    given-names: "Mauricio"
+    alias: "GeoAI Solutions Architect"
+title: "Portal Interactivo Oficial y Monitoreo Biocultural OMEC Las Guacharacas (Piojó, Atlántico)"
+version: 1.0.0
+doi: 10.5281/zenodo.omec.guacharacas.2026
+date-released: 2026-11-23
+url: "https://github.com/ecosistemassecos/portal-omec-las-guacharacas"
+keywords:
+  - "OMEC"
+  - "Bosque Seco Tropical"
+  - "Piojó"
+  - "Atlántico"
+  - "Conserva Aves"
+  - "Ortalis garrula"
+  - "Datos Abiertos"
+  - "Leaflet"
+  - "Scrollytelling"
+license: "CC-BY-NC-SA-4.0"

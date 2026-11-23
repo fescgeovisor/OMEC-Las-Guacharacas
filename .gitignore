@@ -1,0 +1,28 @@
+# Entornos Python y dependencias
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+env/
+venv/
+
+# Scratch y archivos temporales de procesamiento ArcPy
+data/scratch_proc.gdb/
+data/*.gdb/
+data/temp_*.json
+scripts/__pycache__/
+
+# Archivos pesados descargados (regla de oro: nunca rastrear zips crudos > 50MB)
+*.zip.crdownload
+*.avi
+*.mp4
+*.bak
+*.log
+
+# Archivos de sistema operativo e IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
