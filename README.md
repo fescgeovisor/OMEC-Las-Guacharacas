@@ -101,7 +101,18 @@ To cite this repository or the OMEC Las Guacharacas spatial datasets:
 
 ---
 
-## 🤝 Institutional Governance
+## ♿ Accessibility & Inclusive Design (WCAG 2.2 AA)
+
+The portal was designed and audited to meet **WCAG 2.2 Level AA** criteria, ensuring equitable access for users with visual, motor, cognitive, and situational disabilities:
+
+* **Keyboard-first navigation:** All interactive elements (map layers, scrollytelling steps, elevation profile, tables, modal dialogs, lightbox) are operable via keyboard alone; visible focus indicators on every control; skip-links to main content and map.
+* **Reduced motion support:** Respects `prefers-reduced-motion` globally — scrollytelling camera pans, elevation profile transitions, carousel auto-advance, and chart animations disable or become instant when the user requests reduced motion.
+* **Screen reader compatibility:** Semantic HTML5 landmarks, `aria-live` regions for dynamic filter results, `aria-expanded`/`aria-controls` on accordions and layer toggles, descriptive `alt` text on all images, accessible names on icon-only buttons.
+* **Non-color-dependent information:** Map legend uses patterns and labels, not color alone; zoning donut chart includes numeric callouts and a full textual numbered legend; CLC coverage bars show exact percentages in text.
+* **High contrast & scalable UI:** Dark mode ("Deep Forest Green") and light mode both meet 4.5:1 contrast ratios; text uses relative units (`rem`/`clamp`), respects browser zoom up to 200% without horizontal scrolling; touch targets ≥ 44×44 px on mobile.
+* **Alternative data access:** "Data without map" panel provides tabular access to all geospatial attributes for users who cannot use the map; elevation profile data available in accessible table form.
+* **Zoom & reflow:** Content reflows at 320 px viewport width; no loss of functionality at 400% zoom.
+* **Documented audit:** Full accessibility report at `docs/auditoria_pqa.md` and `docs/reporte_pqa_accesibilidad.md`.
 
 * **Managing Entity:** Fundación Ecosistemas Secos de Colombia (FESC)
 * **Funding Partner:** Conserva Aves Colombia (Agreement 075/2023)

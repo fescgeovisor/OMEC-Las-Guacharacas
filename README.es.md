@@ -94,6 +94,21 @@ Los geodatos se distribuyen acompañados de su **Ficha Técnica de Metadatos baj
 
 ---
 
+## ♿ Accesibilidad y Diseño Inclusivo (WCAG 2.2 AA)
+
+El portal fue diseñado y auditado para cumplir **WCAG 2.2 Nivel AA**, garantizando acceso equitativo a personas con discapacidad visual, motora, cognitiva y situacional:
+
+* **Navegación prioritaria por teclado:** Todos los elementos interactivos (capas del mapa, pasos del scrollytelling, perfil de elevación, tablas, diálogos modales, lightbox) son operables solo con teclado; indicadores de foco visibles en cada control; skip-links al contenido principal y al mapa.
+* **Respeto a movimiento reducido:** Honra `prefers-reduced-motion` globalmente — desplazamientos de cámara del scrollytelling, transiciones del perfil de elevación, carruseles y animaciones de gráficos se desactivan o vuelven instantáneas cuando el usuario lo solicita.
+* **Compatibilidad con lectores de pantalla:** HTML5 semántico con landmarks, regiones `aria-live` para resultados dinámicos de filtros, `aria-expanded`/`aria-controls` en acordeones y toggles de capas, `alt` descriptivo en todas las imágenes, nombres accesibles en botones solo con icono.
+* **Información no dependiente del color:** Leyenda del mapa usa patrones y etiquetas, no solo color; dona de zonificación incluye números en rebanadas y leyenda numerada textual completa; barras CLC muestran porcentajes exactos en texto.
+* **Alto contraste y UI escalable:** Modo oscuro ("Verde Bosque Profundo") y modo claro cumplen relación 4.5:1; texto en unidades relativas (`rem`/`clamp`), respeta zoom del navegador hasta 200% sin scroll horizontal; áreas táctiles ≥ 44×44 px en móvil.
+* **Acceso alternativo a datos:** Panel «Datos sin mapa» brinda acceso tabular a todos los atributos geoespaciales para usuarios que no pueden usar el mapa; datos del perfil de elevación disponibles en tabla accesible.
+* **Zoom y reflujo:** Contenido reflujo a 320 px de ancho; sin pérdida de funcionalidad a 400% de zoom.
+* **Auditoría documentada:** Informes completos en `docs/auditoria_pqa.md` y `docs/reporte_pqa_accesibilidad.md`.
+
+---
+
 ## ⚖️ Términos de Licenciamiento
 
 Los datos cartográficos y contenidos editoriales se distribuyen bajo la licencia internacional **Creative Commons Atribución-NoComercial-CompartirIgual 4.0 (CC BY-NC-SA 4.0)**. Queda prohibido su uso para fines comerciales o especulativos de tierras.
