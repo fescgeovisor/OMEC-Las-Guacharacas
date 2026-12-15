@@ -3,45 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // PQ-A1: inicializa el tema antes del primer pintado (sin destello claro/oscuro).
+    // Prioridad: elección guardada > preferencia del sistema operativo.
+    (function () {
+      try {
+        var saved = null;
+        try { saved = window.localStorage.getItem('omec-theme'); } catch (e) { saved = null; }
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) { /* Portal usable sin almacenamiento local */ }
+    })();
+  </script>
   <title>OMEC Las Guacharacas | Plataforma Integral de Divulgación, Monitoreo Biocultural y Datos Abiertos</title>
   <meta name="description" content="Portal oficial de la OMEC Las Guacharacas (Piojó, Atlántico). Monitoreo biocultural, datos abiertos, biodiversidad de bosque seco tropical y gobernanza campesina. Fundación Ecosistemas Secos de Colombia (FESC).">
+
+  <!-- PQ-C1: identidad y metadatos sociales (tarjetas al compartir por WhatsApp/redes/correo) -->
+  <link rel="icon" type="image/jpeg" href="assets/img/branding/logo-asociacion-guacharacas.jpg">
+  <meta name="theme-color" content="#2D5A27">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="OMEC Las Guacharacas | Custodia Campesina del Bosque Seco Tropical">
+  <meta property="og:description" content="Portal oficial de la OMEC Las Guacharacas (Piojó, Atlántico): geovisor táctico, monitoreo biocultural y datos abiertos. FESC — Convenio 075 Conserva Aves.">
+  <meta property="og:url" content="https://fescgeovisor.github.io/OMEC-Las-Guacharacas/">
+  <meta property="og:image" content="https://fescgeovisor.github.io/OMEC-Las-Guacharacas/assets/img/comunidad/og_guacharacas_2026.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OMEC Las Guacharacas | Custodia Campesina del Bosque Seco Tropical">
+  <meta name="twitter:description" content="Geovisor táctico, monitoreo biocultural y datos abiertos de la primera OMEC comunitaria del Atlántico. FESC.">
+  <meta name="twitter:image" content="https://fescgeovisor.github.io/OMEC-Las-Guacharacas/assets/img/comunidad/og_guacharacas_2026.jpg">
   
-  <!-- Tipografía Plus Jakarta Sans -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Leaflet 1.9.4 CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- PQ-B2: tipografía autohospedada (fonts/ vía @font-face en css/styles.css); sin Google Fonts -->
+  <!-- Leaflet 1.9.4 CSS vendor local (fallback CDN en el pie, junto al JS) -->
+  <link rel="stylesheet" href="vendor/leaflet.css">
   
   <!-- Hoja de Estilos del Portal -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- PQ-C3: barra de progreso de lectura (actualizada por js/ux_pqc.js) -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <!-- PQ-A1: enlaces de salto para navegación por teclado (visibles solo al enfocar) -->
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+  <a class="skip-link" href="#geovisor">Saltar al geovisor</a>
 
   <!-- ==========================================================================
        CABECERA EJECUTIVA FLOTANTE
        ========================================================================== -->
   <header class="header-nav">
     <div class="brand-wrapper">
-      <div class="brand-logo-badge">FESC</div>
+      <div class="brand-logo-badge"><img class="brand-logo-img" src="assets/img/branding/logo-fesc.jpg" alt="Fundación Ecosistemas Secos de Colombia (FESC)" width="519" height="518"></div>
       <div class="brand-info">
         <h1>OMEC Las Guacharacas</h1>
-        <p>Piojó, Atlántico &bull; Conserva Aves</p>
+        <p>Piojó, Atlántico</p>
       </div>
     </div>
 
+    <!-- PQ-A2: botón de menú móvil (visible solo en pantallas pequeñas) -->
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menú de navegación">&#9776;</button>
+
     <!-- Menú de Navegación -->
-    <nav>
-      <ul class="nav-links">
+    <nav aria-label="Navegación principal">
+      <ul class="nav-links" id="primary-nav">
         <li><a href="#inicio" class="nav-link active">Inicio</a></li>
         <li><a href="#territorio" class="nav-link">Territorio &amp; Comunidad</a></li>
-        <li><a href="#kpis" class="nav-link">Tablero KPIs</a></li>
+        <li><a href="#kpis" class="nav-link">El Territorio en Cifras</a></li>
+        <li><a href="#geovisor" class="nav-link">Geovisor</a></li>
         <li><a href="#scrollytelling" class="nav-link">Recorrido Guiado</a></li>
-        <li><a href="#geovisor" class="nav-link">Geovisor Táctico</a></li>
-        <li><a href="#senderos" class="nav-link">Senderos &amp; Relieve</a></li>
+        <li><a href="#senderos" class="nav-link">Ecoturismo</a></li>
         <li><a href="#biodiversidad" class="nav-link">Biodiversidad</a></li>
-        <li><a href="#galeria" class="nav-link">Galería Viva</a></li>
+        <li><a href="#galeria" class="nav-link">Galería</a></li>
         <li><a href="#documentos" class="nav-link">Datos Abiertos</a></li>
       </ul>
     </nav>
@@ -52,26 +84,35 @@
         &larr; Volver a ecosistemassecos.org
       </a>
       <!-- Toggle Modo Oscuro -->
-      <button id="theme-toggle" class="btn-theme-toggle" aria-label="Cambiar tema de color" title="Alternar Modo Oscuro">🌙</button>
+      <button id="theme-toggle" class="btn-theme-toggle" type="button" aria-pressed="false" aria-label="Activar modo oscuro" title="Alternar Modo Oscuro">🌙</button>
     </div>
   </header>
 
-  <main class="main-container">
+  <main class="main-container" id="contenido" tabindex="-1">
 
     <!-- ==========================================================================
          HERO SECTION: INICIO
          ========================================================================== -->
     <section id="inicio" class="hero-section">
       <div class="hero-content">
+        <!-- Ajuste S1: logo de la Asociación de Campesinos «Las Guacharacas»,
+             centrado sobre el nombre OMEC -->
+        <img class="hero-emblem" src="assets/img/branding/logo-asociacion-guacharacas.jpg" alt="Asociación de Campesinos del Corregimiento de Hibácharo y El Cerrito, Las Guacharacas" width="400" height="342">
+        <p class="hero-omec-name">OMEC LAS GUACHARACAS</p>
         <div class="hero-pill">🌿 Primera OMEC Comunitaria del Atlántico</div>
         <h1 class="hero-title">Custodia Campesina del Bosque Seco Tropical</h1>
         <p class="hero-subtitle">
-          Un modelo pionero de conservación biocultural que protege <strong>609,3 hectáreas</strong> mediante acuerdos voluntarios con <strong>34 familias campesinas</strong> en Piojó, articulando saberes locales, monitoreo de aves y datos abiertos para la investigación.
+          Un modelo pionero de conservación biocultural que protege <strong>609,3 hectáreas</strong> mediante acuerdos voluntarios con <strong>34 familias campesinas</strong> en Piojó, articulando saberes locales, conocimientos técnicos y ecoturismo, para la restauración del Bosque Seco Tropical en el Atlántico.
         </p>
         <div class="hero-actions">
-          <a href="#geovisor" class="btn-hero-primary">Explorar Geovisor Táctico</a>
-          <a href="#scrollytelling" class="btn-hero-secondary">Iniciar Recorrido Scrollytelling &darr;</a>
+          <a href="#geovisor" class="btn-hero-primary">Explorar Mapa Dinámico</a>
+          <a href="#scrollytelling" class="btn-hero-secondary">Iniciar Recorrido Virtual</a>
         </div>
+        <!-- PQ-C2: banda institucional del Convenio -->
+        <p class="hero-institutional">Fundación Ecosistemas Secos de Colombia (FESC) &bull; Conserva Aves &mdash; Convenio 075/2023 &bull; Piojó, Atlántico</p>
+        <!-- PQ-C logos oficiales: franja de entidades financiadoras (respaldo blanco: logos oscuros) -->
+        <img class="hero-funders" src="assets/img/branding/franja-logos-ca-2025.png" alt="Franja de logos de las entidades financiadoras del proyecto OMEC Las Guacharacas" width="3826" height="170" loading="lazy" decoding="async">
+        <a class="skip-link" href="#territorio" aria-label="Bajar a la sección Territorio y Comunidad">Descubrir el territorio <span aria-hidden="true">&darr;</span></a>
       </div>
     </section>
 
@@ -83,7 +124,7 @@
         <span class="section-tag">Gobernanza Territorial</span>
         <h2 class="section-title">Historia Viva y Alianzas Comunitarias</h2>
         <p class="section-description">
-          Desde 2011, la Fundación Ecosistemas Secos de Colombia (FESC) ha construido procesos de conectividad ecológica junto a las comunidades de Hibácharo y El Cerrito, culminando en el reconocimiento de la OMEC bajo el Convenio 075/2023 de Conserva Aves Colombia.
+          Desde 2011, la Fundación Ecosistemas Secos de Colombia (FESC) ha construido procesos de conectividad ecológica junto a las comunidades de Hibácharo y El Cerrito, culminando en el reconocimiento y registro desde el 4/12/2026 de 609,3 hectáreas pertenecientes a 34 familias campesinas en Piojó - Atlántico, como Otra Medida Efectiva de Conservación - OMEC basada en área para Colombia y encontrándose publicada en la plataforma Protected Planet del Centro de Monitoreo de la Conservación del Ambiente del Programa de las Naciones Unidas para el Medio Ambiente UNEP - WCMC bajo el ID 556330682.
         </p>
       </div>
 
@@ -92,7 +133,7 @@
         <!-- Bloque 1: Historia -->
         <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:2rem; box-shadow:var(--shadow-sm);">
           <div style="font-size:2rem; margin-bottom:1rem;">🌱</div>
-          <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary-dark); margin-bottom:0.8rem;">Trayectoria del Corredor (2011 - 2026)</h3>
+          <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary-text); margin-bottom:0.8rem;">Trayectoria del Corredor (2011 - 2026)</h3>
           <p style="font-size:0.95rem; color:var(--text-muted); line-height:1.65; margin-bottom:1rem;">
             La iniciativa nació durante la formulación del Plan de Manejo de la Reserva Forestal Protectora El Palomar en articulación con USAID y las comunidades campesinas. Se constató la urgencia de crear franjas de conectividad hacia los relictos boscosos de Piojó para mitigar la severa fragmentación que afecta al Bosque Seco Tropical, ecosistema del cual hoy sobrevive menos del 8% de su cobertura original en Colombia.
           </p>
@@ -104,7 +145,7 @@
         <!-- Bloque 2: Vivero Comunitario -->
         <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:2rem; box-shadow:var(--shadow-sm);">
           <div style="font-size:2rem; margin-bottom:1rem;">🏡</div>
-          <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary-dark); margin-bottom:0.8rem;">El Vivero Comunitario Las Guacharacas</h3>
+          <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary-text); margin-bottom:0.8rem;">El Vivero Comunitario Las Guacharacas</h3>
           <p style="font-size:0.95rem; color:var(--text-muted); line-height:1.65; margin-bottom:1rem;">
             Fruto de un proceso participativo de más de 10 meses liderado por el comité de mujeres y jóvenes rurales de Hibácharo. Con capacidad para más de 15.000 plántulas al año, rescata germoplasma de especies clave: Guayacán de Bola (<em>Bulnesia carrapo</em>), Macondo (<em>Cavanillesia platanifolia</em>), Ceiba Blanca (<em>Hura crepitans</em>) y Campano (<em>Samanea saman</em>).
           </p>
@@ -118,7 +159,7 @@
         <!-- Bloque 3: Testimonios Campesinos -->
         <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:var(--radius-md); padding:2rem; box-shadow:var(--shadow-sm);">
           <div style="font-size:2rem; margin-bottom:1rem;">🗣️</div>
-          <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary-dark); margin-bottom:0.8rem;">Voces del Territorio</h3>
+          <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary-text); margin-bottom:0.8rem;">Voces del Territorio</h3>
           
           <div style="margin-bottom:1.2rem;">
             <p style="font-size:0.9rem; font-style:italic; color:var(--text-main); margin-bottom:0.4rem;">
@@ -143,61 +184,159 @@
          ========================================================================== -->
     <section id="kpis" class="section" style="background: rgba(45, 90, 39, 0.03); border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light);">
       <div class="section-header">
-        <span class="section-tag">Métricas de Conservación</span>
+        <span class="section-tag">El Territorio en Cifras</span>
         <h2 class="section-title">Tablero de Impacto Territorial</h2>
-        <p class="section-description">Cifras oficiales consolidadas en terreno bajo estándares internacionales de biodiversidad y monitoreo participativo.</p>
+        <p class="section-description" style="color:red; text-decoration:underline;">Cifras oficiales consolidadas en terreno bajo estándares internacionales de biodiversidad y monitoreo participativo. [Temporal: pendiente de definición con el equipo técnico]</p>
       </div>
 
       <!-- Tarjetas de KPIs -->
       <div class="kpis-grid">
         <div class="kpi-card">
-          <div class="kpi-number" data-target="609.3">0</div>
+          <div class="kpi-number" data-target="609.3" role="text" aria-label="609,3 hectáreas protegidas">0</div>
           <div class="kpi-label">Hectáreas Protegidas</div>
-          <div class="kpi-sub">Área oficial declarada en la OMEC</div>
+          <div class="kpi-sub">Área oficial reconocida y registrada en la OMEC</div>
         </div>
 
         <div class="kpi-card">
-          <div class="kpi-number" data-target="44">0</div>
+          <div class="kpi-number" data-target="44" role="text" aria-label="44 parcelas campesinas">0</div>
           <div class="kpi-label">Parcelas Campesinas</div>
-          <div class="kpi-sub">Unidades prediales anonimizadas</div>
         </div>
 
         <div class="kpi-card">
-          <div class="kpi-number" data-target="34">0</div>
+          <div class="kpi-number" data-target="34" role="text" aria-label="34 familias vinculadas">0</div>
           <div class="kpi-label">Familias Vinculadas</div>
           <div class="kpi-sub">Hibácharo y El Cerrito (Piojó)</div>
         </div>
 
         <div class="kpi-card">
-          <div class="kpi-number" data-target="130">0</div>
+          <div class="kpi-number" data-target="130" role="text" aria-label="130 especies de aves">0</div>
           <div class="kpi-label">Especies de Aves</div>
           <div class="kpi-sub">1 endémica &bull; 8 casi endémicas &bull; 20 migratorias</div>
         </div>
 
         <div class="kpi-card">
-          <div class="kpi-number" data-target="96">0</div>
+          <div class="kpi-number" data-target="96" role="text" aria-label="96 especies botánicas">0</div>
           <div class="kpi-label">Especies Botánicas</div>
-          <div class="kpi-sub">Árboles censados con coordenadas y usos</div>
+          <div class="kpi-sub">Árboles de interés censados y georreferenciados, y con caracterización de uso</div>
         </div>
       </div>
 
       <!-- Gráficos Analíticos Donut SVG -->
       <div class="analytics-dashboard">
-        <!-- Donut 1: Zonificación -->
-        <div class="chart-box">
-          <h4>📊 Zonificación Agroambiental Concertada</h4>
-          <div id="chart-zonificacion-list" class="donut-list">
-            <!-- Renderizado dinámico desde app.js -->
-          </div>
-        </div>
-
-        <!-- Donut 2: Coberturas Vegetales CLC -->
+        <!-- Coberturas Vegetales CLC (izquierda) -->
         <div class="chart-box">
           <h4>🌿 Coberturas de la Tierra (CLC Adaptada)</h4>
           <div id="chart-coberturas-list" class="donut-list">
             <!-- Renderizado dinámico desde app.js -->
           </div>
         </div>
+
+        <!-- Zonificación (derecha): dona unica + leyenda numerada -->
+        <div class="chart-box">
+          <h4>📊 Zonificación Agroambiental Concertada</h4>
+          <div id="chart-zonificacion-list" class="donut-list">
+            <!-- Renderizado dinámico desde app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         SECCIÓN 4: GEOVISOR TÁCTICO AUTÓNOMO (DUAL-MODE)
+         ========================================================================== -->
+    <section id="geovisor" class="section">
+      <div class="section-header">
+        <span class="section-tag">Cartografía Interactiva</span>
+        <h2 class="section-title">Geovisor Táctico Oficial</h2>
+        <p class="section-description">Explora con total autonomía las capas oficiales de zonificación agroambiental, parcelas anonimizadas, coberturas vegetales y senderos ecoturísticos sobre imágenes satelitales de alta resolución.</p>
+      </div>
+
+      <div class="geovisor-section">
+        <!-- Barra de herramientas de capas -->
+        <div class="geovisor-toolbar">
+          <div class="geovisor-title">
+            🗺️ <span>Capas Temáticas OMEC</span>
+          </div>
+
+          <div class="layer-toggles" role="group" aria-label="Capas temáticas del geovisor. Botones alternables: consulta el estado activado o desactivado de cada capa.">
+            <button id="btn-layer-zonif" class="btn-layer-pill active" type="button" aria-pressed="true" title="Zonificación Agroambiental">Zonificación</button>
+            <button id="btn-layer-predios" class="btn-layer-pill active" type="button" aria-pressed="true" title="Parcelas Anonimizadas">Predios (44)</button>
+            <button id="btn-layer-limite" class="btn-layer-pill active" type="button" aria-pressed="true" title="Límite Exterior">Límite OMEC</button>
+            <button id="btn-layer-coberturas" class="btn-layer-pill" type="button" aria-pressed="false" title="Coberturas Vegetales CLC">Coberturas CLC</button>
+            <button id="btn-layer-senderos" class="btn-layer-pill active" type="button" aria-pressed="true" title="Senderos Ecoturísticos">Senderos (1 y 2)</button>
+            <button id="btn-layer-puntos" class="btn-layer-pill active" type="button" aria-pressed="true" title="Puntos de Interés">Miradores</button>
+            <button id="btn-layer-arboles" class="btn-layer-pill" type="button" aria-pressed="false" title="Árboles Censados en Rutas">Flora Georreferenciada</button>
+          </div>
+
+          <div class="basemap-controls">
+            <label class="visually-hidden" for="select-basemap">Mapa base</label>
+            <select id="select-basemap" class="facet-select" style="background:#262F28; color:#fff; border-color:rgba(255,255,255,0.2);">
+              <option value="satellite">Satélite Esri</option>
+              <option value="osm">OpenStreetMap</option>
+              <option value="topo">Topográfico Relieve</option>
+            </select>
+            <button id="btn-shortcuts" class="btn-shortcuts" type="button" aria-haspopup="dialog">&#9000; Atajos de teclado</button>
+          </div>
+        </div>
+
+        <p id="map-instructions" class="visually-hidden">Mapa interactivo de la OMEC Las Guacharacas. Haz clic en el mapa y usa las flechas del teclado para desplazarte y las teclas más y menos para acercar o alejar. Cada elemento del mapa tiene detalle emergente al activarlo. Una alternativa completa en lista se encuentra en el panel «Datos sin mapa» justo debajo del mapa.</p>
+
+        <!-- Contenedor del Mapa Táctico -->
+        <div id="map-tactical" role="application" aria-label="Mapa interactivo OMEC Las Guacharacas" aria-describedby="map-instructions"></div>
+
+        <!-- PQ-A4: leyenda textual (la información no depende solo del color) -->
+        <div class="layer-legend-text" aria-label="Leyenda del mapa">
+          <h3 class="layer-legend-title">Leyenda — lee cada símbolo sin depender del color</h3>
+          <ul class="layer-legend-list">
+            <li><span class="swatch sw-cons" aria-hidden="true"></span><strong>Conservación</strong><span>zona de preservación del bosque primario</span></li>
+            <li><span class="swatch sw-rest" aria-hidden="true"></span><strong>Restauración</strong><span>áreas en recuperación ecológica</span></li>
+            <li><span class="swatch sw-agro" aria-hidden="true"></span><strong>Agrosistemas</strong><span>producción campesina y sistemas sostenibles</span></li>
+            <li><span class="swatch sw-line-limit" aria-hidden="true"></span><strong>Límite OMEC</strong><span>línea naranja continua gruesa</span></li>
+            <li><span class="swatch sw-line-predio" aria-hidden="true"></span><strong>Predios (PARCELA-01 a 44)</strong><span>contorno blanco punteado</span></li>
+            <li><span class="swatch sw-line-s1" aria-hidden="true"></span><strong>Sendero 1 · Los Macondos</strong><span>línea naranja continua</span></li>
+            <li><span class="swatch sw-line-s2" aria-hidden="true"></span><strong>Sendero 2 · La Guacharaca</strong><span>línea ocre punteada</span></li>
+            <li><span class="swatch sw-point" aria-hidden="true"></span><strong>Miradores y puntos de monitoreo</strong><span>círculo naranja con borde blanco</span></li>
+            <li><span class="swatch sw-tree" aria-hidden="true"></span><strong>Árboles censados</strong><span>círculo verde con aro ocre</span></li>
+          </ul>
+        </div>
+
+        <!-- PQ-A5: alternativa mapa+lista (consulta completa sin usar el mapa) -->
+        <div class="a11y-panel">
+          <button id="btn-a11y-panel" class="btn-a11y-toggle" type="button" aria-expanded="false" aria-controls="a11y-panel-body">▤ Datos sin mapa — lista accesible de predios, miradores y árboles</button>
+          <div id="a11y-panel-body" class="a11y-panel-body" hidden>
+            <p class="a11y-panel-intro">Esta lista replica el contenido del mapa en texto. Elige una fila y pulsa «Ver en el mapa» para centrarla y abrir su detalle. También puedes leer aquí los mismos datos sin interactuar con el mapa.</p>
+            <div class="a11y-cols">
+              <section aria-labelledby="a11y-h-predios">
+                <h4 id="a11y-h-predios">Predios campesinos (44)</h4>
+                <ul id="a11y-list-predios" class="a11y-list"><li>Cargando predios…</li></ul>
+              </section>
+              <section aria-labelledby="a11y-h-puntos">
+                <h4 id="a11y-h-puntos">Miradores y puntos (18)</h4>
+                <ul id="a11y-list-puntos" class="a11y-list"><li>Cargando puntos…</li></ul>
+              </section>
+              <section aria-labelledby="a11y-h-arboles">
+                <h4 id="a11y-h-arboles">Árboles georreferenciados</h4>
+                <ul id="a11y-list-arboles" class="a11y-list"><li>Cargando árboles…</li></ul>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- PQ-A5: diálogo de atajos de teclado -->
+        <dialog id="shortcuts-dialog" class="shortcuts-dialog" aria-labelledby="shortcuts-title">
+          <h3 id="shortcuts-title">Atajos de teclado del geovisor</h3>
+          <table class="shortcuts-table">
+            <tbody>
+              <tr><th scope="row">Tab / Shift+Tab</th><td>Recorrer controles, capas y listas</td></tr>
+              <tr><th scope="row">Activar (Enter o Espacio)</th><td>Encender/apagar una capa o seguir un enlace</td></tr>
+              <tr><th scope="row">Flechas</th><td>Desplazar el mapa enfocado; cambiar de pestaña en Senderos y Biodiversidad</td></tr>
+              <tr><th scope="row">+ / −</th><td>Acercar / alejar el mapa enfocado</td></tr>
+              <tr><th scope="row">Escape</th><td>Cerrar detalle emergente, menú móvil o este diálogo</td></tr>
+              <tr><th scope="row">?</th><td>Abrir este diálogo de atajos</td></tr>
+            </tbody>
+          </table>
+          <button id="btn-close-shortcuts" class="btn-hero-secondary" type="button">Cerrar</button>
+        </dialog>
       </div>
     </section>
 
@@ -221,7 +360,7 @@
             <p class="step-text">
               La OMEC Las Guacharacas se localiza en la vertiente noroccidental del departamento del Atlántico. Su relieve ondulado de lomerío actúa como un refugio biocultural único para el Bosque Seco Tropical, uniendo la Reserva Forestal Protectora El Palomar con las microcuencas de Hibácharo.
             </p>
-            <div style="font-size:0.82rem; color:var(--color-primary); font-weight:700;">
+            <div style="font-size:0.82rem; color:var(--color-primary-text); font-weight:700;">
               📍 Coordenadas de Referencia: 10.7410° N, 75.1420° W &bull; Área: 609,3 ha
             </div>
           </div>
@@ -232,7 +371,7 @@
             <p class="step-text">
               En las inmediaciones del casco rural de Hibácharo opera el vivero comunitario. Es el nodo social donde confluyen las jornadas de capacitación en aviturismo, recolección de semillas nativas y rustificación de más de 15.000 árboles anuales para enriquecer las fincas campesinas.
             </p>
-            <div style="font-size:0.82rem; color:var(--color-primary); font-weight:700;">
+            <div style="font-size:0.82rem; color:var(--color-primary-text); font-weight:700;">
               🌱 Especies insigne: Bulnesia carrapo, Cavanillesia platanifolia, Hura crepitans
             </div>
           </div>
@@ -243,7 +382,7 @@
             <p class="step-text">
               El sendero <em>Los Macondos</em> asciende hacia la cota de 208 msnm a través de los parches de Bosque Denso Bajo mejor conservados. Aquí habitan árboles centenarios de Macondo, el Carpinterito Castaño (<em>Picumnus cinnamomeus</em>) y bandadas mixtas de tangaras y atrapamoscas.
             </p>
-            <div style="font-size:0.82rem; color:var(--color-primary); font-weight:700;">
+            <div style="font-size:0.82rem; color:var(--color-primary-text); font-weight:700;">
               🥾 Longitud: 2,45 km &bull; Desnivel: +83 m &bull; 30 Árboles Estación
             </div>
           </div>
@@ -254,7 +393,7 @@
             <p class="step-text">
               Siguiendo la quebrada estacional se localiza el sendero <em>La Guacharaca</em>. Esta cañada umbrosa cuenta con estaciones de fototrampeo y monitoreo acústico donde se documenta la alta densidad de la Guacharaca caribeña (<em>Ortalis garrula</em>) y el tránsito de aves migratorias boreales.
             </p>
-            <div style="font-size:0.82rem; color:var(--color-primary); font-weight:700;">
+            <div style="font-size:0.82rem; color:var(--color-primary-text); font-weight:700;">
               🦅 Monitoreo activo: Ortalis garrula (Endémica), Tringa solitaria, Parkesia noveboracensis
             </div>
           </div>
@@ -265,7 +404,7 @@
             <p class="step-text">
               Las 44 parcelas que componen la OMEC representan un tejido vivo de acuerdos campesinos. Alrededor del 44% del territorio está blindado bajo Preservación estricta (ZPres), mientras que el 25% dinamiza la economía local mediante agroforestería y ganadería silvopastoril sostenible (ZUS).
             </p>
-            <div style="font-size:0.82rem; color:var(--color-primary); font-weight:700;">
+            <div style="font-size:0.82rem; color:var(--color-primary-text); font-weight:700;">
               🤝 34 Acuerdos Voluntarios Formalizados &bull; Cero Deforestación
             </div>
           </div>
@@ -280,47 +419,6 @@
     </section>
 
     <!-- ==========================================================================
-         SECCIÓN 4: GEOVISOR TÁCTICO AUTÓNOMO (DUAL-MODE)
-         ========================================================================== -->
-    <section id="geovisor" class="section">
-      <div class="section-header">
-        <span class="section-tag">Cartografía Interactiva</span>
-        <h2 class="section-title">Geovisor Táctico Oficial</h2>
-        <p class="section-description">Explora con total autonomía las capas oficiales de zonificación agroambiental, parcelas anonimizadas, coberturas vegetales y senderos ecoturísticos sobre imágenes satelitales de alta resolución.</p>
-      </div>
-
-      <div class="geovisor-section">
-        <!-- Barra de herramientas de capas -->
-        <div class="geovisor-toolbar">
-          <div class="geovisor-title">
-            🗺️ <span>Capas Temáticas OMEC</span>
-          </div>
-
-          <div class="layer-toggles">
-            <button id="btn-layer-zonif" class="btn-layer-pill active" title="Zonificación Agroambiental">Zonificación</button>
-            <button id="btn-layer-predios" class="btn-layer-pill active" title="Parcelas Anonimizadas">Predios (44)</button>
-            <button id="btn-layer-limite" class="btn-layer-pill active" title="Límite Exterior">Límite OMEC</button>
-            <button id="btn-layer-coberturas" class="btn-layer-pill" title="Coberturas Vegetales CLC">Coberturas CLC</button>
-            <button id="btn-layer-senderos" class="btn-layer-pill active" title="Senderos Ecoturísticos">Senderos (1 y 2)</button>
-            <button id="btn-layer-puntos" class="btn-layer-pill active" title="Puntos de Interés">Miradores</button>
-            <button id="btn-layer-arboles" class="btn-layer-pill" title="Árboles Censados en Rutas">Flora Georreferenciada</button>
-          </div>
-
-          <div>
-            <select id="select-basemap" class="facet-select" style="background:#262F28; color:#fff; border-color:rgba(255,255,255,0.2);">
-              <option value="satellite">Satélite Esri</option>
-              <option value="osm">OpenStreetMap</option>
-              <option value="topo">Topográfico Relieve</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Contenedor del Mapa Táctico -->
-        <div id="map-tactical"></div>
-      </div>
-    </section>
-
-    <!-- ==========================================================================
          SECCIÓN 5: SENDEROS ECOTURÍSTICOS Y PERFIL DE ELEVACIÓN
          ========================================================================== -->
     <section id="senderos" class="section">
@@ -331,14 +429,14 @@
       </div>
 
       <div class="elevation-profile-container">
-        <!-- Pestañas de Selección de Sendero -->
-        <div class="senderos-tabs">
-          <button id="tab-sendero-1" class="btn-sendero-tab active">Sendero 1 - Los Macondos (2,45 km &bull; +83m)</button>
-          <button id="tab-sendero-2" class="btn-sendero-tab">Sendero 2 - La Guacharaca (1,85 km &bull; +64m)</button>
+        <!-- Pestañas de Selección de Sendero (patrón APG tabs) -->
+        <div class="senderos-tabs" role="tablist" aria-label="Senderos ecoturísticos">
+          <button id="tab-sendero-1" class="btn-sendero-tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-sendero" tabindex="0">Sendero 1 - Los Macondos (2,45 km &bull; +83m)</button>
+          <button id="tab-sendero-2" class="btn-sendero-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-sendero" tabindex="-1">Sendero 2 - La Guacharaca (1,85 km &bull; +64m)</button>
         </div>
 
         <!-- Gráfico SVG Interactivo -->
-        <div class="svg-profile-wrapper">
+        <div class="svg-profile-wrapper" id="panel-sendero" role="tabpanel" aria-label="Perfil de elevación del sendero seleccionado. Usa las flechas izquierda y derecha para recorrer el perfil con el teclado." tabindex="0">
           <div id="elevation-hover-badge" class="elevation-hover-info">
             Pasa el cursor sobre el perfil para ver distancias y cotas
           </div>
@@ -366,21 +464,24 @@
 
       <div class="biodiversity-container">
         
-        <!-- Pestañas Aves vs Flora -->
-        <div style="display:flex; gap:0.8rem; margin-bottom:2rem; border-bottom:1px solid var(--border-light); padding-bottom:1rem;">
-          <button id="tab-bio-aves" class="btn-sendero-tab active">🦅 Aves Monitoreadas (<span id="count-aves-result">130 especies</span>)</button>
-          <button id="tab-bio-flora" class="btn-sendero-tab">🌳 Flora de Senderos (<span id="count-flora-result">96 especies</span>)</button>
+        <!-- Pestañas Aves vs Flora (patrón APG tabs) -->
+        <div role="tablist" aria-label="Inventarios de biodiversidad" style="display:flex; gap:0.8rem; margin-bottom:2rem; border-bottom:1px solid var(--border-light); padding-bottom:1rem;">
+          <button id="tab-bio-aves" class="btn-sendero-tab active" type="button" role="tab" aria-selected="true" aria-controls="container-bio-aves" tabindex="0">🦅 Aves Monitoreadas (<span id="count-aves-result">130 especies</span>)</button>
+          <button id="tab-bio-flora" class="btn-sendero-tab" type="button" role="tab" aria-selected="false" aria-controls="container-bio-flora" tabindex="-1">🌳 Flora de Senderos (<span id="count-flora-result">96 especies</span>)</button>
         </div>
+        <p id="bio-live" class="visually-hidden" role="status" aria-live="polite"></p>
 
         <!-- CONTENEDOR 1: AVES -->
-        <div id="container-bio-aves">
+        <div id="container-bio-aves" role="tabpanel" aria-labelledby="tab-bio-aves" tabindex="0">
           <div class="bio-controls">
             <div class="search-input-wrapper">
-              <span class="search-icon">🔍</span>
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <label class="visually-hidden" for="search-aves">Buscar aves por nombre común, científico o familia</label>
               <input type="text" id="search-aves" class="search-input" placeholder="Buscar por nombre común, científico o familia...">
             </div>
 
             <div class="facet-filters">
+              <label class="visually-hidden" for="select-ave-estatus">Filtrar aves por estatus</label>
               <select id="select-ave-estatus" class="facet-select">
                 <option value="">Todos los Estatus</option>
                 <option value="Endémica">Endémicas</option>
@@ -389,6 +490,7 @@
                 <option value="Residente">Residentes</option>
               </select>
 
+              <label class="visually-hidden" for="select-ave-gremio">Filtrar aves por gremio trófico</label>
               <select id="select-ave-gremio" class="facet-select">
                 <option value="">Todos los Gremios Tróficos</option>
               </select>
@@ -415,14 +517,16 @@
         </div>
 
         <!-- CONTENEDOR 2: FLORA -->
-        <div id="container-bio-flora" style="display:none;">
+        <div id="container-bio-flora" role="tabpanel" aria-labelledby="tab-bio-flora" tabindex="0" style="display:none;">
           <div class="bio-controls">
             <div class="search-input-wrapper">
-              <span class="search-icon">🔍</span>
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <label class="visually-hidden" for="search-flora">Buscar flora por nombre común, científico, familia o uso tradicional</label>
               <input type="text" id="search-flora" class="search-input" placeholder="Buscar por nombre común, científico, familia o uso tradicional...">
             </div>
 
             <div class="facet-filters">
+              <label class="visually-hidden" for="select-flora-sendero">Filtrar flora por sendero</label>
               <select id="select-flora-sendero" class="facet-select">
                 <option value="">Todos los Senderos</option>
                 <option value="Los Macondos">Sendero Los Macondos</option>
@@ -430,6 +534,7 @@
                 <option value="Conectividad">Conectividad Rural</option>
               </select>
 
+              <label class="visually-hidden" for="select-flora-familia">Filtrar flora por familia</label>
               <select id="select-flora-familia" class="facet-select">
                 <option value="">Todas las Familias</option>
               </select>
@@ -476,48 +581,40 @@
 
       <div class="gallery-grid">
         <!-- Tarjetas de galería optimizadas a WebP -->
-        <div class="gallery-card">
-          <img src="assets/img/especies/fauna_p54_img1.webp" alt="Guacharaca caribeña" class="gallery-img" loading="lazy">
+        <div class="gallery-card" tabindex="0" role="button" aria-label="Ampliar fotografía">
+          <img src="assets/img/especies/fauna_p54_img1.webp" alt="Guacharaca caribeña" class="gallery-img" loading="lazy" width="440" height="329" decoding="async">
           <div class="gallery-overlay">
             <div class="gallery-caption">Ortalis garrula (Guacharaca Caribeña)</div>
             <div class="gallery-sub">Especie endémica y símbolo de la OMEC</div>
           </div>
         </div>
 
-        <div class="gallery-card">
-          <img src="assets/img/especies/fauna_p57_img1.webp" alt="Anfibios del Bosque Seco" class="gallery-img" loading="lazy">
+        <div class="gallery-card" tabindex="0" role="button" aria-label="Ampliar fotografía">
+          <img src="assets/img/especies/fauna_p57_img1.webp" alt="Anfibios del Bosque Seco" class="gallery-img" loading="lazy" width="623" height="468" decoding="async">
           <div class="gallery-overlay">
             <div class="gallery-caption">Anfibios de Arroyos Estacionales</div>
             <div class="gallery-sub">Familia Leptodactylidae e Hylidae</div>
           </div>
         </div>
 
-        <div class="gallery-card">
-          <img src="assets/img/comunidad/brochure_p1_img1.webp" alt="Paisaje de la Serranía de Piojó" class="gallery-img" loading="lazy">
-          <div class="gallery-overlay">
-            <div class="gallery-caption">Serranía de Piojó &bull; Vista Panorámica</div>
-            <div class="gallery-sub">Dosel de bosque seco y lomeríos</div>
-          </div>
-        </div>
-
-        <div class="gallery-card">
-          <img src="assets/img/comunidad/brochure_p1_img2.webp" alt="Vivero Comunitario Hibácharo" class="gallery-img" loading="lazy">
+        <div class="gallery-card" tabindex="0" role="button" aria-label="Ampliar fotografía">
+          <img src="assets/img/comunidad/brochure_p1_img2.webp" alt="Vivero Comunitario Hibácharo" class="gallery-img" loading="lazy" width="1198" height="673" decoding="async">
           <div class="gallery-overlay">
             <div class="gallery-caption">Vivero Comunitario Las Guacharacas</div>
             <div class="gallery-sub">Rustificación de especies nativas</div>
           </div>
         </div>
 
-        <div class="gallery-card">
-          <img src="assets/img/comunidad/brochure_p4_img1.webp" alt="Comunidad campesina en taller" class="gallery-img" loading="lazy">
+        <div class="gallery-card" tabindex="0" role="button" aria-label="Ampliar fotografía">
+          <img src="assets/img/comunidad/brochure_p4_img1.webp" alt="Comunidad campesina en taller" class="gallery-img" loading="lazy" width="1024" height="768" decoding="async">
           <div class="gallery-overlay">
             <div class="gallery-caption">Diálogo de Saberes Campesinos</div>
             <div class="gallery-sub">Talleres de monitoreo participativo</div>
           </div>
         </div>
 
-        <div class="gallery-card">
-          <img src="assets/img/especies/fauna_p54_img2.webp" alt="Reptiles de la OMEC" class="gallery-img" loading="lazy">
+        <div class="gallery-card" tabindex="0" role="button" aria-label="Ampliar fotografía">
+          <img src="assets/img/especies/fauna_p54_img2.webp" alt="Reptiles de la OMEC" class="gallery-img" loading="lazy" width="438" height="329" decoding="async">
           <div class="gallery-overlay">
             <div class="gallery-caption">Aves y Fauna Sensible</div>
             <div class="gallery-sub">Monitoreo biológico comunitario</div>
@@ -527,7 +624,7 @@
     </section>
 
     <!-- Modal Lightbox -->
-    <div id="lightbox-modal" class="lightbox-modal">
+    <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Visor de fotografía ampliada" aria-hidden="true">
       <div class="lightbox-content">
         <button id="lightbox-close" class="lightbox-close" aria-label="Cerrar modal">&times;</button>
         <img id="lightbox-img" class="lightbox-img" src="" alt="Ampliación de fotografía">
@@ -586,6 +683,18 @@
         </div>
 
       </div>
+
+      <!-- PQ-C5: cita sugerida para uso académico e institucional -->
+      <div class="citation-card">
+        <h3 class="citation-title">Cómo citar este portal</h3>
+        <blockquote class="citation-text">
+          Fundación Ecosistemas Secos de Colombia (FESC). (2026). <cite>Portal Interactivo OMEC Las
+          Guacharacas: custodia campesina del bosque seco tropical, geovisor táctico y datos abiertos</cite>
+          (Convenio 075/2023, Conserva Aves). Piojó, Atlántico.
+          <a href="https://fescgeovisor.github.io/OMEC-Las-Guacharacas/">fescgeovisor.github.io/OMEC-Las-Guacharacas</a>
+        </blockquote>
+        <p class="citation-note">Los geodatos descargables se distribuyen con fines de investigación, educación y planeación territorial; cite la fuente en cualquier producto derivado.</p>
+      </div>
     </section>
 
   </main>
@@ -596,6 +705,7 @@
   <footer class="site-footer">
     <div class="footer-content">
       <div class="footer-brand">
+        <img class="footer-emblem" src="assets/img/branding/logo-asociacion-guacharacas.jpg" alt="Asociación de Campesinos del Corregimiento de Hibácharo y El Cerrito, Las Guacharacas" width="400" height="342">
         <h3>Fundación Ecosistemas Secos de Colombia (FESC)</h3>
         <p>
           Organización no gubernamental sin ánimo de lucro dedicada a la investigación, conservación comunitaria y restauración ecológica del Bosque Seco Tropical en el Caribe colombiano.
@@ -603,6 +713,7 @@
         <p style="margin-top:0.8rem; font-size:0.85rem; color:var(--color-secondary-light);">
           📍 Sede: Barranquilla &bull; Territorio de acción: Hibácharo y El Cerrito, Piojó (Atlántico).
         </p>
+        <img class="footer-funders" src="assets/img/branding/franja-logos-ca-2025.png" alt="Franja de logos de las entidades financiadoras del proyecto OMEC Las Guacharacas" width="3826" height="170" loading="lazy" decoding="async">
       </div>
 
       <div class="footer-links">
@@ -610,7 +721,7 @@
         <ul>
           <li><a href="#inicio">Inicio</a></li>
           <li><a href="#territorio">Gobernanza Campesina</a></li>
-          <li><a href="#kpis">Métricas de Impacto</a></li>
+          <li><a href="#kpis">El Territorio en Cifras</a></li>
           <li><a href="#geovisor">Geovisor Táctico</a></li>
           <li><a href="#biodiversidad">Catálogo Biológico</a></li>
         </ul>
@@ -632,28 +743,35 @@
     </div>
   </footer>
 
-  <!-- Scripts de Datos Encapsulados (Arquitectura Dual Offline) -->
-  <script src="data/js/data_kpis.js"></script>
-  <script src="data/js/data_narrativa.js"></script>
-  <script src="data/js/data_aves.js"></script>
-  <script src="data/js/data_arboles.js"></script>
-  <script src="data/js/data_limite.js"></script>
-  <script src="data/js/data_zonificacion.js"></script>
-  <script src="data/js/data_predios.js"></script>
-  <script src="data/js/data_coberturas.js"></script>
-  <script src="data/js/data_senderos.js"></script>
-  <script src="data/js/data_puntos.js"></script>
-  <script src="data/js/data_perfiles.js"></script>
+  <!-- PQ-C3: volver arriba (visible tras desplazar; controlado por js/ux_pqc.js) -->
+  <button id="btn-back-top" class="btn-back-top" type="button" aria-label="Volver arriba" hidden>&uarr;</button>
 
-  <!-- Librería Leaflet 1.9.4 JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Scripts de Datos Encapsulados (Arquitectura Dual Offline) -->
+  <!-- PQ-B1: data_zonificacion.js (667 KB) y data_coberturas.js (440 KB) ya NO
+       cargan eager; js/map.js los inyecta bajo demanda (zonificación en idle,
+       coberturas en la primera activación). Las geometrías no cambian. -->
+  <script src="data/js/data_kpis.js" defer></script>
+  <script src="data/js/data_narrativa.js" defer></script>
+  <script src="data/js/data_aves.js" defer></script>
+  <script src="data/js/data_arboles.js" defer></script>
+  <script src="data/js/data_limite.js" defer></script>
+  <script src="data/js/data_predios.js" defer></script>
+  <script src="data/js/data_senderos.js" defer></script>
+  <script src="data/js/data_puntos.js" defer></script>
+  <script src="data/js/data_perfiles.js" defer></script>
+
+  <!-- PQ-B2: Leaflet 1.9.4 vendor local; respaldo CDN solo si el archivo local falla.
+       Sin defer a propósito: el chequeo inmediato de `L` exige ejecución síncrona aquí. -->
+  <script src="vendor/leaflet.js"></script>
+  <script>if (typeof L === 'undefined') { document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""><\/script>'); }</script>
 
   <!-- Módulos de Lógica de la Plataforma -->
-  <script src="js/map.js"></script>
-  <script src="js/scrollytelling.js"></script>
-  <script src="js/elevation_profile.js"></script>
-  <script src="js/tables_filter.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/map.js" defer></script>
+  <script src="js/scrollytelling.js" defer></script>
+  <script src="js/elevation_profile.js" defer></script>
+  <script src="js/tables_filter.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/ux_pqc.js" defer></script>
 
 </body>
 </html>

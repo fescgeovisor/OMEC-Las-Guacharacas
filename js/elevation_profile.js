@@ -163,4 +163,37 @@ function renderElevationProfile(senderoKey) {
     hoverLine.style.display = 'none';
     hoverDot.style.display = 'none';
   });
+
+  // PQ-A3/A5: el mismo recorrido con teclado desde el panel enfocado (←/→, Inicio/Fin)
+  const panel = document.getElementById('panel-sendero');
+  let profileIdx = 0;
+  function showProfilePoint(idx) {
+    const clamped = Math.max(0, Math.min(data.length - 1, idx));
+    profileIdx = clamped;
+    const point = data[clamped];
+    const cx = getX(point.distancia_m);
+    const cy = getY(point.elevacion_msnm);
+    hoverLine.setAttribute('x1', cx);
+    hoverLine.setAttribute('x2', cx);
+    hoverLine.style.display = 'block';
+    hoverDot.setAttribute('cx', cx);
+    hoverDot.setAttribute('cy', cy);
+    hoverDot.style.display = 'block';
+    if (hoverInfo) {
+      hoverInfo.innerHTML = `<strong>Dist:</strong> ${(point.distancia_m / 1000).toFixed(2)} km | <strong>Cota:</strong> ${point.elevacion_msnm} msnm`;
+    }
+    if (typeof updateMapPointer === 'function') {
+      const senderoNombre = senderoKey === 'sendero_1' ? 'Sendero 1 - Los Macondos' : 'Sendero 2 - La Guacharaca';
+      updateMapPointer(point.lat, point.lon, `${senderoNombre}: ${point.elevacion_msnm} msnm`);
+    }
+  }
+  if (panel) {
+    // Asignación (no addEventListener): cada render reemplaza el handler vigente
+    panel.onkeydown = (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); showProfilePoint(profileIdx + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); showProfilePoint(profileIdx - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); showProfilePoint(0); }
+      else if (e.key === 'End') { e.preventDefault(); showProfilePoint(data.length - 1); }
+    };
+  }
 }

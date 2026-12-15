@@ -36,14 +36,19 @@ document.addEventListener('DOMContentLoaded', () => {
           steps.forEach(s => s.classList.remove('active'));
           entry.target.classList.add('active');
 
-          // Mover la cámara del mapa suavemente
+          // Mover la cámara del mapa suavemente (PQ-A1: sin vuelo animado si hay movimiento reducido)
           const waypoint = SCROLLY_WAYPOINTS[stepId];
           if (waypoint && typeof mapScrolly !== 'undefined' && mapScrolly) {
-            mapScrolly.flyTo(waypoint.center, waypoint.zoom, {
-              animate: true,
-              duration: 1.8,
-              easeLinearity: 0.25
-            });
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduceMotion) {
+              mapScrolly.setView(waypoint.center, waypoint.zoom, { animate: false });
+            } else {
+              mapScrolly.flyTo(waypoint.center, waypoint.zoom, {
+                animate: true,
+                duration: 1.8,
+                easeLinearity: 0.25
+              });
+            }
           }
         }
       }

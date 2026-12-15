@@ -58,16 +58,20 @@ function initAvesTable() {
     });
   }
 
-  renderAvesRows(DATA_AVES);
+  renderAvesRows(DATA_AVES, false);
 }
 
-function renderAvesRows(avesList) {
+function renderAvesRows(avesList, announce = true) {
   const tbody = document.getElementById('tbody-aves');
   const countBadge = document.getElementById('count-aves-result');
   if (!tbody) return;
 
   tbody.innerHTML = '';
   if (countBadge) countBadge.textContent = `${avesList.length} especies`;
+
+  // PQ-A3: anuncia el resultado del filtro a tecnologías asistivas (solo tras filtrar)
+  const live = document.getElementById('bio-live');
+  if (live && announce) live.textContent = `Aves: ${avesList.length} especies visibles tras aplicar los filtros.`;
 
   if (!avesList.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:#718096;">No se encontraron especies con los filtros seleccionados.</td></tr>`;
@@ -85,7 +89,7 @@ function renderAvesRows(avesList) {
       <td><strong>${a.id}</strong></td>
       <td>
         <strong>${a.nombre_comun}</strong>
-        ${a.priorizada_conserva_aves ? '<span title="Especie Priorizada Conserva Aves" style="color:#E06D28; font-weight:800; margin-left:4px;">★</span>' : ''}
+        ${a.priorizada_conserva_aves ? '<span aria-hidden="true" title="Especie Priorizada Conserva Aves" style="color:#B34A0E; font-weight:800; margin-left:4px;">★</span><span class="visually-hidden">(prioritaria Conserva Aves)</span>' : ''}
       </td>
       <td style="font-style:italic; color:#4a5568;">${a.nombre_cientifico}</td>
       <td>${a.familia}</td>
@@ -115,16 +119,20 @@ function initFloraTable() {
     });
   }
 
-  renderFloraRows(DATA_ARBOLES);
+  renderFloraRows(DATA_ARBOLES, false);
 }
 
-function renderFloraRows(floraList) {
+function renderFloraRows(floraList, announce = true) {
   const tbody = document.getElementById('tbody-flora');
   const countBadge = document.getElementById('count-flora-result');
   if (!tbody) return;
 
   tbody.innerHTML = '';
   if (countBadge) countBadge.textContent = `${floraList.length} especies`;
+
+  // PQ-A3: anuncia el resultado del filtro a tecnologías asistivas (solo tras filtrar)
+  const live = document.getElementById('bio-live');
+  if (live && announce) live.textContent = `Flora: ${floraList.length} especies visibles tras aplicar los filtros.`;
 
   if (!floraList.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:#718096;">No se encontraron árboles con los filtros seleccionados.</td></tr>`;
